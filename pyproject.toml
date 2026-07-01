@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "one-file-everything"
+version = "1.0.0"
+description = "A single Python file containing: web server, database, ORM, CLI, formatter, debugger, and CI simulator — zero dependencies"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+requires-python = ">=3.9"
+authors = [
+    { name = "AKUMA-creator-ng" },
+]
+keywords = ["everything", "web-server", "database", "orm", "cli", "zero-dependencies"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries",
+]
+
+[project.scripts]
+everything = "everything:main"
+
+[project.urls]
+Homepage = "https://github.com/AKUMA-creator-ng/One-file-everything"
+Repository = "https://github.com/AKUMA-creator-ng/One-file-everything"
+
+[tool.setuptools]
+py-modules = ["everything"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+
+[tool.ruff]
+target-version = "py39"
+line-length = 100

@@ -1,0 +1,48 @@
+Metadata-Version: 2.4
+Name: one-file-everything
+Version: 1.0.0
+Summary: A single Python file containing: web server, database, ORM, CLI, formatter, debugger, and CI simulator — zero dependencies
+Author: AKUMA-creator-ng
+License-Expression: GPL-3.0-or-later
+Project-URL: Homepage, https://github.com/AKUMA-creator-ng/One-file-everything
+Project-URL: Repository, https://github.com/AKUMA-creator-ng/One-file-everything
+Keywords: everything,web-server,database,orm,cli,zero-dependencies
+Classifier: Development Status :: 4 - Beta
+Classifier: Intended Audience :: Developers
+Classifier: Programming Language :: Python :: 3
+Classifier: Programming Language :: Python :: 3.9
+Classifier: Programming Language :: Python :: 3.10
+Classifier: Programming Language :: Python :: 3.11
+Classifier: Programming Language :: Python :: 3.12
+Classifier: Topic :: Software Development :: Libraries
+Requires-Python: >=3.9
+Description-Content-Type: text/markdown
+License-File: LICENSE
+Dynamic: license-file
+
+# One-File Everything
+
+A single Python file containing a web server, database, ORM, CLI, formatter, debugger, and CI simulator — all zero-dependency.
+
+## Usage
+
+```
+python3 everything.py
+python3 everything.py serve
+```
+
+## Features
+
+- Built-in HTTP server and SQLite database
+- Object-relational mapping layer
+- Command-line interface and code formatter
+- Debugger and CI pipeline simulator
+- Zero external dependencies
+
+## Requirements
+
+Python 3
+
+## License
+
+GPLv3
