@@ -211,37 +211,52 @@ class RequestHandler(http.server.BaseHTTPRequestHandler):
 # ============ 6. FRONTEND ============
 FRONTEND = '''<!DOCTYPE html>
 <html>
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>One-File Everything</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#0a0a0f;color:#e0e0e0;font-family:system-ui,sans-serif;min-height:100vh}
-nav{background:#0f0f1a;padding:12px 24px;display:flex;gap:16px;align-items:center;border-bottom:1px solid #1a1a2e}
+body{background:#0a0a0f;color:#e0e0e0;font-family:system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+#bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+nav{position:relative;z-index:1;background:rgba(15,15,26,0.6);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,0.06);padding:12px 24px;display:flex;gap:16px;align-items:center}
 nav h1{font-size:14px;font-weight:700}
-nav h1 span{color:#6272a4}
-nav a{color:#6272a4;text-decoration:none;font-size:12px;cursor:pointer}
-nav a:hover{color:#f8f8f2}
-.container{max-width:800px;margin:24px auto;padding:0 24px}
-.card{background:#0f0f1a;border:1px solid #1a1a2e;border-radius:8px;padding:20px;margin-bottom:16px}
+.animated-title{background:linear-gradient(135deg,#50fa7b,#8be9fd,#ff5555,#ffb86c,#50fa7b);background-size:300% 300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:gradientShift 4s ease infinite}
+@keyframes gradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+nav a{color:#8be9fd;text-decoration:none;font-size:12px;cursor:pointer;position:relative;transition:all .3s ease}
+nav a::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:1px;background:#8be9fd;transition:width .3s ease}
+nav a:hover::after{width:100%}
+nav a:hover{color:#f8f8f2;text-shadow:0 0 8px rgba(139,233,253,0.4)}
+.container{position:relative;z-index:1;max-width:800px;margin:24px auto;padding:0 24px}
+.card{background:rgba(15,15,26,0.5);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:24px;margin-bottom:16px;box-shadow:0 8px 32px rgba(0,0,0,0.35);transition:transform .3s ease,box-shadow .3s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(0,0,0,0.45)}
 .card h2{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:#6272a4;margin-bottom:12px}
-textarea,input[type=text]{width:100%;background:#0a0a0f;border:1px solid #1a1a2e;border-radius:4px;color:#f8f8f2;padding:8px;font-family:monospace;font-size:13px;outline:none}
-textarea:focus,input:focus{border-color:#6272a4}
-button{padding:6px 16px;border:1px solid #1a1a2e;border-radius:4px;background:transparent;color:#6272a4;cursor:pointer;font-size:12px;margin-top:8px}
-button:hover{border-color:#6272a4;color:#f8f8f2}
-button.primary{background:#ff5555;color:#fff;border-color:#ff5555}
-button.primary:hover{background:#ff7777}
-pre{background:#0a0a0f;padding:12px;border-radius:4px;font-size:12px;color:#6272a4;margin-top:8px;overflow-x:auto}
+textarea,input[type=text]{width:100%;background:rgba(10,10,15,0.6);border:1px solid rgba(255,255,255,0.08);border-radius:8px;color:#f8f8f2;padding:10px;font-family:monospace;font-size:13px;outline:none;transition:border-color .3s ease,box-shadow .3s ease}
+textarea:focus,input:focus{border-color:#8be9fd;box-shadow:0 0 12px rgba(139,233,253,0.15)}
+button{padding:8px 20px;border:1px solid rgba(255,255,255,0.08);border-radius:8px;background:rgba(139,233,253,0.08);color:#8be9fd;cursor:pointer;font-size:12px;margin-top:8px;transition:all .3s ease}
+button:hover{background:rgba(139,233,253,0.15);border-color:#8be9fd;color:#f8f8f2;box-shadow:0 0 16px rgba(139,233,253,0.2)}
+button.primary{background:rgba(255,85,85,0.15);color:#ff5555;border-color:rgba(255,85,85,0.3)}
+button.primary:hover{background:rgba(255,85,85,0.25);border-color:#ff5555;box-shadow:0 0 16px rgba(255,85,85,0.3)}
+pre{background:rgba(10,10,15,0.6);padding:16px;border-radius:8px;font-size:12px;color:#50fa7b;margin-top:12px;overflow-x:auto;border:1px solid rgba(255,255,255,0.04)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:600px){.grid{grid-template-columns:1fr}}
 .badge{display:inline-block;padding:2px 6px;border-radius:3px;font-size:10px;font-weight:600}
 .badge.db{background:#6272a422;color:#6272a4}
-.status{display:flex;gap:12px;margin-bottom:8px}
-.status .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
-.status .dot.green{background:#50fa7b}
-.status .dot.red{background:#ff5555}
-</style></head>
+.status{display:flex;gap:12px;margin-bottom:8px;align-items:center}
+.status .dot{width:8px;height:8px;border-radius:50%;display:inline-block;animation:pulse 2s ease-in-out infinite}
+.status .dot.green{background:#50fa7b;box-shadow:0 0 8px rgba(80,250,123,0.4)}
+.status .dot.red{background:#ff5555;box-shadow:0 0 8px rgba(255,85,85,0.4)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.7;transform:scale(1.2)}}
+.card .grid div{background:rgba(255,255,255,0.03);border-radius:8px;padding:12px;border:1px solid rgba(255,255,255,0.04)}
+.card .grid div b{color:#8be9fd;font-size:11px;text-transform:uppercase;letter-spacing:1px}
+.card .grid div span{color:#f8f8f2;font-size:16px;font-weight:600;margin-top:4px;display:inline-block}
+</style>
+</head>
 <body>
-<nav><h1>⚡ <span>one-file</span> everything</h1>
+<div id="bg-canvas"></div>
+<nav><h1 class="animated-title">⚡ <span>one-file</span> everything</h1>
 <a onclick="showTab('explorer')">Explorer</a>
 <a onclick="showTab('sql')">SQL</a>
 <a onclick="showTab('monitor')">Monitor</a>
@@ -280,7 +295,8 @@ This single file contains: web server, database, ORM, frontend,
 testing framework, CLI, package manager, code formatter, debugger,
 and CI/CD simulator. Zero external dependencies.
 </p>
-</div></div>
+</div>
+</div>
 </div>
 <script>
 let reqCount=0,dbCount=0,startTime=Date.now();
@@ -295,6 +311,55 @@ async function addData(){dbCount++;let k=$('keyInput').value,v=$('valInput').val
 try{let r=await fetch('/api/data',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:k,value:v})});$('addResult').textContent=JSON.stringify(await r.json(),null,2)}catch(e){$('addResult').textContent='Error: '+e}}
 async function runSQL(){dbCount++;try{let r=await fetch('/api/sql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sql:$('sqlInput').value})});$('sqlResult').textContent=JSON.stringify(await r.json(),null,2)}catch(e){$('sqlResult').textContent='Error: '+e}}
 loadTables()
+
+;(function(){
+var c=document.getElementById('bg-canvas');
+var r=new THREE.WebGLRenderer({alpha:true,antialias:true});
+r.setPixelRatio(Math.min(window.devicePixelRatio,2));
+r.setSize(window.innerWidth,window.innerHeight);
+c.appendChild(r.domElement);
+var s=new THREE.Scene();
+var cam=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,1000);
+cam.position.z=50;
+var g=new THREE.BufferGeometry();
+var n=150;
+var p=new Float32Array(n*3);
+var cols=new Float32Array(n*3);
+var pal=[new THREE.Color('#50fa7b'),new THREE.Color('#8be9fd'),new THREE.Color('#ff5555'),new THREE.Color('#ffb86c')];
+for(var i=0;i<n;i++){
+p[i*3]=(Math.random()-0.5)*100;
+p[i*3+1]=(Math.random()-0.5)*60;
+p[i*3+2]=(Math.random()-0.5)*50;
+var cl=pal[Math.floor(Math.random()*pal.length)];
+cols[i*3]=cl.r;cols[i*3+1]=cl.g;cols[i*3+2]=cl.b
+}
+g.setAttribute('position',new THREE.BufferAttribute(p,3));
+g.setAttribute('color',new THREE.BufferAttribute(cols,3));
+var m=new THREE.PointsMaterial({size:0.4,vertexColors:true,transparent:true,opacity:0.06,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true});
+var pt=new THREE.Points(g,m);
+s.add(pt);
+var vels=[];
+for(var i=0;i<n;i++){vels.push({x:(Math.random()-0.5)*0.02,y:(Math.random()-0.5)*0.02})}
+function anim(){
+requestAnimationFrame(anim);
+var pos=pt.geometry.attributes.position.array;
+for(var i=0;i<n;i++){
+pos[i*3]+=vels[i].x;
+pos[i*3+1]+=vels[i].y;
+if(pos[i*3]>50||pos[i*3]<-50)vels[i].x*=-1;
+if(pos[i*3+1]>30||pos[i*3+1]<-30)vels[i].y*=-1
+}
+pt.geometry.attributes.position.needsUpdate=true;
+r.render(s,cam)
+}
+anim();
+window.addEventListener('resize',function(){cam.aspect=window.innerWidth/window.innerHeight;cam.updateProjectionMatrix();r.setSize(window.innerWidth,window.innerHeight)})
+})();
+
+;(function(){
+gsap.from('nav',{y:-40,opacity:0,duration:0.8,ease:'power3.out'});
+gsap.from('.card',{y:40,opacity:0,duration:0.6,stagger:0.12,ease:'power2.out',delay:0.3});
+})();
 </script></body></html>'''
 
 # ============ 7. CODE FORMATTER ============
