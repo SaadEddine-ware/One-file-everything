@@ -617,7 +617,7 @@ def main():
     db_path = os.path.join('data', 'everything.db')
     db = DB(db_path)
     DataPoint.create_table(db)
-    db.q('INSERT OR IGNORE INTO everything (id, key, value, created) VALUES (1, "version", json("1.0.0"), ?)', (datetime.datetime.now().isoformat(),))
+    db.q('INSERT OR IGNORE INTO everything (id, key, value, created) VALUES (1, "version", "1.0.0", ?)', (datetime.datetime.now().isoformat(),))
     print('  ╔═══════════════════════════════╗')
     print('  ║   ONE-FILE EVERYTHING v1.0    ║')
     print('  ║   Zero dependencies            ║')
